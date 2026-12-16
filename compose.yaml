@@ -1,0 +1,26 @@
+# Local development and CI database. Not intended for production deployment.
+name: bus-bahn-hotline
+
+services:
+  db:
+    image: pgvector/pgvector:0.8.3-pg18
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:?set POSTGRES_USER in .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: ${POSTGRES_DB:?set POSTGRES_DB in .env}
+      BBH_APP_DB_PASSWORD: ${BBH_APP_DB_PASSWORD:?set BBH_APP_DB_PASSWORD in .env}
+    ports:
+      # Bound to localhost only.
+      - "127.0.0.1:${BBH_POSTGRES_PORT:-55432}:5432"
+    volumes:
+      - db-data:/var/lib/postgresql
+      - ./docker/postgres/initdb:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+      start_period: 5s
+
+volumes:
+  db-data:

@@ -1,0 +1,96 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  UV_VERSION: "0.8.18"
+  PYTHON_VERSION: "3.12"
+
+jobs:
+  lint:
+    name: Lint and format
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+        with:
+          version: ${{ env.UV_VERSION }}
+          python-version: ${{ env.PYTHON_VERSION }}
+          enable-cache: true
+      - run: uv sync --locked
+      - run: uv run ruff check --output-format=github .
+      - run: uv run ruff format --check .
+
+  typecheck:
+    name: Pyright
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+        with:
+          version: ${{ env.UV_VERSION }}
+          python-version: ${{ env.PYTHON_VERSION }}
+          enable-cache: true
+      - run: uv sync --locked
+      - run: uv run pyright
+
+  test:
+    name: Tests (unit + PostgreSQL integration)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+        with:
+          version: ${{ env.UV_VERSION }}
+          python-version: ${{ env.PYTHON_VERSION }}
+          enable-cache: true
+      - run: uv sync --locked
+
+      - name: Generate throwaway database credentials for this run
+        run: |
+          owner_pw="$(openssl rand -hex 24)"
+          app_pw="$(openssl rand -hex 24)"
+          echo "::add-mask::${owner_pw}"
+          echo "::add-mask::${app_pw}"
+          base="127.0.0.1:55432"
+          {
+            echo "BBH_POSTGRES_PORT=55432"
+            echo "POSTGRES_USER=bbh_owner"
+            echo "POSTGRES_PASSWORD=${owner_pw}"
+            echo "POSTGRES_DB=bus_bahn_hotline"
+            echo "BBH_APP_DB_PASSWORD=${app_pw}"
+            echo "BBH_APP_ENV=ci"
+            echo "BBH_DATABASE_URL=postgresql+asyncpg://bbh_app:${app_pw}@${base}/bus_bahn_hotline"
+            echo "BBH_MIGRATION_DATABASE_URL=postgresql+asyncpg://bbh_owner:${owner_pw}@${base}/bus_bahn_hotline"
+            echo "BBH_TEST_ADMIN_DATABASE_URL=postgresql+asyncpg://bbh_owner:${owner_pw}@${base}/postgres"
+            echo "BBH_TEST_APP_DB_PASSWORD=${app_pw}"
+          } >> "$GITHUB_ENV"
+
+      - name: Start PostgreSQL + pgvector
+        run: docker compose up -d --wait db
+
+      - name: Apply migrations and check for model drift
+        run: |
+          uv run alembic upgrade head
+          uv run alembic check
+
+      - name: Run tests
+        run: uv run pytest
+
+      - name: Database logs on failure
+        if: failure()
+        run: docker compose logs db
+
+      - name: Stop PostgreSQL
+        if: always()
+        run: docker compose down -v

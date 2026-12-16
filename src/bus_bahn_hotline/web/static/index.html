@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; connect-src 'self' wss://*.livekit.cloud https://*.livekit.cloud; media-src 'self' blob:; style-src 'self'; img-src 'self' data:">
+  <title>Bus &amp; Bahn Hotline – Demo</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Bus &amp; Bahn Hotline</h1>
+      <p class="disclaimer" role="note">
+        Unabhängige Portfolio-Demo. Keine offizielle Auskunft von BOGESTRA, DSW21, Ruhrbahn oder
+        VRR und nicht von ihnen betrieben. Haltestellen sind erfunden; Abfahrtszeiten werden nicht
+        angesagt, solange keine autorisierte Echtzeitquelle angebunden ist.
+      </p>
+    </header>
+
+    <section class="controls" aria-label="Gespräch">
+      <label for="tenant">Verkehrsunternehmen (Demo)</label>
+      <select id="tenant" disabled></select>
+      <button id="start" type="button" disabled>Gespräch starten</button>
+      <button id="stop" type="button" hidden>Gespräch beenden</button>
+      <button id="unmute-audio" type="button" hidden>Ton aktivieren</button>
+    </section>
+
+    <p class="hint" role="note">
+      Beim Start wird Ihr Mikrofon eingeschaltet. Ihre Sprache und die Antworten werden zur
+      Verarbeitung live an LiveKit Cloud und die eingesetzten Sprach- und KI-Anbieter (Deepgram,
+      Google, Gradium) übertragen. Diese Demo zeichnet nichts auf und speichert keine Verläufe.
+      Bitte nennen Sie keine persönlichen Daten.
+    </p>
+
+    <p id="status" class="status" role="status" aria-live="polite">Wird geladen …</p>
+
+    <section aria-label="Verlauf">
+      <h2>Verlauf</h2>
+      <ol id="transcript" class="transcript" aria-live="polite"></ol>
+      <p class="hint">Der Verlauf wird nur in diesem Browserfenster angezeigt und nicht gespeichert.</p>
+    </section>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/livekit-client@2.26.0/dist/livekit-client.umd.js"
+          integrity="sha384-nh12tltE8JfMcgsaCJfdz7FHkWg3MYfG0JlCUbMkurcvZse5n9D8rLWyYAoej2fY"
+          crossorigin="anonymous"></script>
+  <script src="/static/app.js"></script>
+</body>
+</html>

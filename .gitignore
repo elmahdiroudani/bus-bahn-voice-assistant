@@ -1,0 +1,36 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+
+# Virtual environments
+.venv/
+
+# Tool caches
+.pytest_cache/
+.ruff_cache/
+.pyright/
+.coverage
+htmlcov/
+
+# Local configuration and secrets (never commit)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Local data (audio, transcripts and DB dumps must never be committed)
+*.wav
+*.mp3
+*.ogg
+*.sql.gz
+*.dump
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
