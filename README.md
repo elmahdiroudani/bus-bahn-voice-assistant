@@ -24,10 +24,15 @@ Abfahrtszeiten aus einer echten Datenquelle. Unabhängige Portfolio-Demo, kein o
 The assistant chooses its own wording, so this is an illustration, not a recording:
 
 > **Caller:** Wann fährt die nächste Bahn ab Hauptbahnhof?
+>
 > **Assistant:** Meinen Sie Hauptbahnhof oder Hauptbahnhof Süd?
+>
 > **Caller:** Hauptbahnhof.
+>
 > **Assistant:** Hauptbahnhof, ist das richtig?
+>
 > **Caller:** Ja.
+>
 > **Assistant:** Für diese Haltestelle ist noch keine autorisierte Echtzeitquelle angebunden.
 > Deshalb kann ich Ihnen keine Abfahrten ansagen.
 
